@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>chat with PDF</title>
+  <title> Retriva </title>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -151,7 +151,7 @@
 
 <body>
   <div class="app">
-    <h1>Chat with PDF</h1>
+    <h1>Chat with Retriva</h1>
     <div class="card">
       <div id="drop">Click here to upload PDF (max 5MB)</div>
       <input type="file" id="file" accept="application/pdf" hidden>
@@ -166,7 +166,7 @@
   <script>
     // ⚠️ Apna Render backend URL yahan daalo (bina end slash ke)
     const API_URL = "https://pdf-rag-api-v58h.onrender.com";
-    let sid = null;
+    let sid = null 
     const $ = id => document.getElementById(id);
     const add = (t, cls, src) => {
       const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = t;
