@@ -1,207 +1,297 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title> Retriva </title>
-  <style>
-    :root {
-      --bg: #f6f7fb;
-      --card: #fff;
-      --text: #1c1e26;
-      --muted: #6b7080;
-      --accent: #4f46e5;
-      --bot: #eef0f7;
-      --border: #e2e5ee
-    }
-
-    @media(prefers-color-scheme:dark) {
-      :root {
-        --bg: #12131a;
-        --card: #1b1d27;
-        --text: #eceef5;
-        --muted: #9096aa;
-        --accent: #7c75ff;
-        --bot: #262938;
-        --border: #2d3040
-      }
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 16px
-    }
-
-    .app {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 32px)
-    }
-
-    h1 {
-      font-size: 20px;
-      margin: 4px 0 12px
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px
-    }
-
-    #drop {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      cursor: pointer
-    }
-
-    #drop:hover {
-      border-color: var(--accent)
-    }
-
-    #status {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 8px;
-      min-height: 18px
-    }
-
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      margin: 12px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px
-    }
-
-    .msg {
-      max-width: 85%;
-      padding: 10px 13px;
-      border-radius: 12px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      font-size: 15px
-    }
-
-    .user {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #fff
-    }
-
-    .bot {
-      align-self: flex-start;
-      background: var(--bot)
-    }
-
-    .src {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px
-    }
-
-    .row {
-      display: flex;
-      gap: 8px
-    }
-
-    input[type=text] {
-      flex: 1;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 15px
-    }
-
-    button {
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer
-    }
-
-    button:disabled {
-      opacity: .5
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat with Retriva</title>
+<style>
+:root{color-scheme:dark;--bg:#13131c;--panel:#1c1d29;--bubble:#262a39;--line:#323447;--text:#eceef6;--muted:#9296ad;--accent:#7c75ff;--ok:#45d6b5}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 "Segoe UI","Noto Sans",system-ui,sans-serif}
+main{max-width:640px;height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+h1{font-size:18px;margin:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#drop{display:block;border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted);cursor:pointer}
+#drop:focus-within,#drop.over,#drop:hover{border-color:var(--accent)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#status{font-size:12px;color:var(--muted);margin-top:8px}
+#chat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{background:var(--bubble);border-radius:10px;padding:8px 12px;max-width:92%;align-self:flex-start;overflow-x:auto;overflow-wrap:anywhere;flex-shrink:0}
+.user{background:var(--accent);color:#fff;align-self:flex-end;white-space:pre-wrap}
+.msg p{margin:6px 0}
+.msg table{border-collapse:collapse}
+.msg td,.msg th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+.msg code{background:var(--bg);padding:1px 4px;border-radius:4px}
+.pages{font-size:11px;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:6px}
+input[type=text]{flex:1;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:0 20px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{background:#0f111b}
+.app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/270px minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+header span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 9px;color:var(--muted)}
+#conn{margin-left:auto}
+#conn.on{color:var(--ok)}
+aside{overflow-y:auto;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
+aside h2{font-size:14px;margin:0;font-weight:600}
+aside .box{font-size:13px;flex-shrink:0}
+aside b{display:block}
+aside small{color:var(--muted)}
+#ring{--v:0;width:130px;height:130px;flex-shrink:0;margin:4px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--bg) 58%,transparent 59%),conic-gradient(var(--accent) calc(var(--v)*1%),var(--line) 0)}
+#ring div{text-align:center;font-size:11px;color:var(--muted)}
+#ring strong{display:block;font-size:26px;color:var(--text)}
+#spark{width:100%;height:44px;fill:none;stroke:var(--accent);stroke-width:2}
+summary{cursor:pointer}
+#logs{font-size:11px;color:var(--muted);max-height:120px;overflow:auto;white-space:pre-wrap}
+main{max-width:860px;width:100%;min-height:0}
+.tools{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.tools button{background:none;border:1px solid var(--line);color:var(--muted);font-size:12px;padding:3px 9px}
+@media(max-width:800px){.app{display:block;height:auto}aside{border:0}main{height:85vh}}
+#win{background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:14px;padding:22px;width:min(340px,90vw);text-align:center}
+#win::backdrop{background:#000a}
+#bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0}
+#bar i{display:block;height:100%;width:35%;background:var(--accent);animation:slide 1.2s ease-in-out infinite}
+#win button{padding:8px 18px;margin:4px}
+#win.ok{border-color:#3fd07a}
+#win.ok #bar i{width:100%;background:#3fd07a;animation:none}
+#win.fail{border-color:#ff5c6c;animation:shake .5s}
+#win.fail #bar{overflow:visible}
+#win.fail #bar i{background:#ff5c6c;animation:spill .6s forwards}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@keyframes spill{from{width:35%}70%{width:112%}to{width:106%}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){#win,#win i{animation:none!important}#win.fail #bar i{width:100%}}
+:root{--bg:#141827;--panel:#1b2033;--bubble:#20263b;--line:#2e354e;--text:#d9dcea;--muted:#8d93ad;--accent:#7f7fd5;--ok:#6fc3ae}
+body{background:radial-gradient(circle at 70% 0,#222a44,#121522 65%) fixed}
+header h1{color:#e6e8f4}
+.box,.msg{border-radius:14px}
+#drop{background:#7f7fd50d;border-color:#565c86}
+.user{background:#353b5c;color:#e6e8f4}
+button{background:linear-gradient(135deg,#6f7fd0,#8d78cc)}
+#win.ok{border-color:var(--ok)}#win.ok #bar i{background:var(--ok)}
+#win.fail{border-color:#d9808c}#win.fail #bar i{background:#d9808c}
+.meta{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:5px}
+.typing::after{content:" ●●●";letter-spacing:3px;color:var(--accent);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+#chips{display:flex;gap:6px;flex-wrap:wrap}
+#chips button,header button,#attach{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:5px 11px;border-radius:8px}
+.app.wide{grid-template-columns:0 minmax(0,1fr)}
+.app.wide aside{visibility:hidden;padding:0}
+@media(max-width:800px){.app.wide aside{display:none}}
+@media(prefers-reduced-motion:reduce){.typing::after{animation:none}}
+</style>
 </head>
-
 <body>
-  <div class="app">
-    <h1>Chat with Retriva</h1>
-    <div class="card">
-      <div id="drop">Click here to upload PDF (max 5MB)</div>
-      <input type="file" id="file" accept="application/pdf" hidden>
-      <div id="status"></div>
-    </div>
-    <div id="chat"></div>
-    <div class="row">
-      <input type="text" id="q" placeholder="Explore your documents" disabled>
-      <button id="send" disabled>Send</button>
-    </div>
+<div class="app">
+<header><h1>Chat with Retriva</h1><span id="docName">No document</span><span id="conn">Checking backend…</span><button type="button" id="side">Metrics</button><button type="button" id="clear">Clear chat</button></header>
+<aside>
+  <h2>Retrieval metrics</h2>
+  <div id="ring"><div><strong id="sim">—</strong>Top similarity</div></div>
+  <div class="box"><b>Embedding space</b>768 d<br><small>gemini-embedding-001</small></div>
+  <div class="box"><b>Retrieval engine</b>Top-k: 5<br><small>Chunks of 200 words, 40 overlap</small></div>
+  <div class="box"><b>Response time: <span id="lat">—</span></b><svg id="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline id="line"/></svg></div>
+  <details class="box"><summary>Document</summary><div id="docInfo">Nothing uploaded</div></details>
+  <details class="box"><summary>System logs</summary><div id="logs"></div></details>
+</aside>
+<main>
+  <div class="box">
+    <label id="drop"><span id="dropText">Click or drop a PDF here (max 10 MB)</span>
+      <input id="file" type="file" accept="application/pdf"></label>
+    <div id="status" aria-live="polite">No PDF uploaded yet.</div>
   </div>
-  <script>
-    // ⚠️ Apna Render backend URL yahan daalo (bina end slash ke)
-    const API_URL = "https://pdf-rag-api-v58h.onrender.com";
-    let sid = null 
-    const $ = id => document.getElementById(id);
-    const add = (t, cls, src) => {
-      const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = t;
-      if (src) { const s = document.createElement("span"); s.className = "src"; s.textContent = src; d.appendChild(s); }
-      $("chat").appendChild(d); $("chat").scrollTop = 1e9; return d;
-    };
-    $("drop").onclick = () => $("file").click();
-    $("file").onchange = async e => {
-      const f = e.target.files[0]; if (!f) return;
-      $("status").textContent = "Upload & Processing... (It takes around 30-60 sec)";
-      const fd = new FormData(); fd.append("file", f);
-      try {
-        const r = await fetch(API_URL + "/upload", { method: "POST", body: fd });
-        const j = await r.json(); if (!r.ok) throw new Error(j.detail);
-        sid = j.session_id;
-        $("status").textContent = `✅ ${f.name} ready (${j.pages} pages)`;
-        $("q").disabled = $("send").disabled = false;
-        add("Document analysis complete. Proceed with your inquiry.", "bot");
-      } catch (err) { $("status").textContent = "❌ " + err.message; }
-    };
-    async function send() {
-      const q = $("q").value.trim(); if (!q || !sid) return;
-      $("q").value = ""; add(q, "user"); $("send").disabled = true;
-      const t = add("", "bot");
-      try {
-        const r = await fetch(API_URL + "/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sid, question: q }) });
-        const j = await r.json(); if (!r.ok) throw new Error(j.detail);
-        t.textContent = j.answer;
-        const s = document.createElement("span"); s.className = "src"; s.textContent = "Pages: " + j.pages.join(", "); t.appendChild(s);
-      } catch (err) { t.textContent = "❌ " + err.message; }
-      $("send").disabled = false;
-    }
-    $("send").onclick = send;
-    $("q").onkeydown = e => { if (e.key === "Enter") send(); };
-  </script>
-</body>
+  <div id="chat" aria-live="polite"></div>
+  <div id="chips"><button type="button">What is the main purpose of this PDF?</button><button type="button">List the key points</button><button type="button">Explain the hardest topic simply</button></div>
+  <form class="row" id="form">
+    <button type="button" id="attach" aria-label="Upload a PDF">📎</button>
+    <input type="text" id="q" placeholder="Explore your documents" autocomplete="off" aria-label="Your question">
+    <button id="send" disabled>Send</button>
+  </form>
+</main>
+</div>
 
+<dialog id="win">
+  <h2 id="winTitle"></h2>
+  <div id="bar"><i></i></div>
+  <p id="winText" aria-live="polite"></p>
+  <button type="button" id="retry">Upload again</button>
+  <button type="button" id="close">Close</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+const API_URL = "https://pdf-rag-api-v58h.onrender.com";
+// Match these to your backend's field names
+const FIELDS = { file: "file", session: "session_id", question: "question", answer: "answer", pages: "pages" };
+
+const $ = id => document.getElementById(id);
+let session = null, busy = false;
+
+function add(text, who, pages) {
+  const el = document.createElement("div");
+  el.className = "msg " + who;
+  if (who === "user") el.textContent = text;
+  else el.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  if (Array.isArray(pages) && pages.length) {
+    const p = document.createElement("div");
+    p.className = "pages";
+    p.textContent = "Pages: " + pages.join(", ");
+    el.appendChild(p);
+  }
+  $("chat").appendChild(el);
+  $("chat").scrollTop = $("chat").scrollHeight;
+  return el;
+}
+
+const times = [];
+$("side").onclick = () => document.querySelector(".app").classList.toggle("wide");
+$("clear").onclick = () => $("chat").innerHTML = "";
+$("attach").onclick = () => { if (!busy) $("file").click(); };
+$("chips").onclick = e => {
+  if (e.target.tagName !== "BUTTON") return;
+  $("q").value = e.target.textContent;
+  if (session) $("form").requestSubmit(); else $("q").focus();
+};
+let timer;
+
+function popup(state, title, text) {
+  const w = $("win");
+  clearInterval(timer);
+  w.className = "";
+  void w.offsetWidth; // restarts the animation
+  w.className = state;
+  $("winTitle").textContent = title;
+  $("winText").textContent = text;
+  $("retry").hidden = state !== "fail";
+  $("close").hidden = state === "";
+  if (!w.open) w.showModal();
+}
+$("win").oncancel = e => { if (busy) e.preventDefault(); };
+$("close").onclick = () => $("win").close();
+$("retry").onclick = () => { $("win").close(); $("file").click(); };
+const log = t => $("logs").textContent += new Date().toLocaleTimeString() + "  " + t + "\n";
+
+fetch(API_URL + "/").then(r => {
+  if (!r.ok) throw 0;
+  $("conn").textContent = "Backend online"; $("conn").className = "on";
+}).catch(() => $("conn").textContent = "Backend unreachable");
+
+function track(ms) {
+  times.push(ms); if (times.length > 20) times.shift();
+  $("lat").textContent = (ms / 1000).toFixed(1) + " s";
+  const max = Math.max(...times);
+  $("line").setAttribute("points", times.map((t, i) => (times.length > 1 ? i * 100 / (times.length - 1) : 0) + "," + (38 - t / max * 34)).join(" "));
+}
+
+function tools(el, text) {
+  const bar = document.createElement("div");
+  bar.className = "tools";
+  const button = (label, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.onclick = () => fn(b);
+    bar.appendChild(b);
+  };
+  button("Copy", b => navigator.clipboard.writeText(text).then(() => b.textContent = "Copied"));
+  button("Export Markdown", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+    a.download = "retriva-answer.md"; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  el.appendChild(bar);
+}
+
+async function call(path, options) {
+  const res = await fetch(API_URL + path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "Request failed (" + res.status + ")"), { status: res.status });
+  return data;
+}
+
+const sync = () => $("send").disabled = !session || busy;
+
+async function upload(file) {
+  if (!file || busy) return;
+  if (file.size > 10 * 1024 * 1024) return popup("fail", "File too large", "This PDF is over 10 MB. Choose a smaller one.");
+  busy = true; session = null; sync();
+  $("status").textContent = "Uploading and processing… this can take 30–60 seconds.";
+  popup("", "Uploading your PDF…", "0 s. This usually takes 30–60 seconds.");
+  const begin = Date.now();
+  timer = setInterval(() => $("winText").textContent = Math.round((Date.now() - begin) / 1000) + " s. This usually takes 30–60 seconds.", 1000);
+  const body = new FormData();
+  body.append(FIELDS.file, file);
+  try {
+    const data = await call("/upload", { method: "POST", body });
+    session = data[FIELDS.session];
+    if (!session) throw new Error("No session ID in the response. Check FIELDS.");
+    $("chat").innerHTML = "";
+    $("dropText").textContent = file.name;
+    $("docName").textContent = file.name;
+    $("docInfo").textContent = file.name + " · " + (data.pages ?? "?") + " pages · " + (data.chunks ?? "?") + " chunks";
+    $("sim").textContent = "—"; $("ring").style.setProperty("--v", 0);
+    log("Indexed " + file.name);
+    popup("ok", "Upload successful", "Your PDF is ready. Ask your question.");
+    setTimeout(() => { if ($("win").classList.contains("ok")) $("win").close(); }, 2000);
+    $("status").textContent = (file.size / 1048576).toFixed(1) + " MB · processed in " + Math.round((Date.now() - begin) / 1000) + " s";
+  } catch (e) {
+    $("status").textContent = "Upload failed: " + e.message;
+    log("Upload failed: " + e.message);
+    const preview = e.name === "DataCloneError" || /could not be cloned/i.test(e.message);
+    const overload = [429, 502, 503, 504].includes(e.status);
+    const offline = !preview && e instanceof TypeError;
+    popup("fail",
+      preview ? "Upload doesn’t work in this preview" : overload ? "Server is busy" : offline ? "Can’t reach the server" : "Upload failed",
+      preview ? "Download this file and open it in Chrome, or use your deployed site."
+        : overload ? "Wait a minute, then upload again."
+        : offline ? "Check your internet and Render service, then upload again."
+        : e.message + ". Please upload again.");
+  }
+  busy = false; sync();
+}
+
+$("file").onchange = e => { upload(e.target.files[0]); e.target.value = ""; };
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); upload(e.dataTransfer.files[0]); };
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (!q || !session || busy) return;
+  busy = true; sync();
+  $("q").value = "";
+  add(q, "user");
+  const wait = add("Searching your PDF", "bot typing");
+  const start = performance.now();
+  try {
+    const data = await call("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [FIELDS.session]: session, [FIELDS.question]: q })
+    });
+    wait.remove();
+    const text = data[FIELDS.answer] || "No answer field in the response. Check FIELDS.";
+    const el = add(text, "bot", data[FIELDS.pages]);
+    tools(el, text);
+    track(performance.now() - start);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = "✦ Retriva AI · " + $("lat").textContent;
+    el.prepend(meta);
+    const ok = typeof data.similarity === "number";
+    $("sim").textContent = ok ? data.similarity.toFixed(2) : "—";
+    $("ring").style.setProperty("--v", ok ? data.similarity * 100 : 0);
+    log("Answered in " + $("lat").textContent);
+  } catch (err) {
+    wait.remove();
+    add("Couldn’t get an answer: " + err.message, "bot");
+    log("Ask failed: " + err.message);
+  }
+  busy = false; sync();
+};
+</script>
+</body>
 </html>
