@@ -246,7 +246,7 @@ async function upload(file) {
       preview ? "Upload doesn’t work in this preview" : overload ? "Server is busy" : offline ? "Can’t reach the server" : "Upload failed",
       preview ? "Download this file and open it in Chrome, or use your deployed site."
         : overload ? "Wait a minute, then upload again."
-        : offline ? "Check your internet and Render service, then upload again."
+        : offline ? "Check your internet or file size , then upload again."
         : e.message + ". Please upload again.");
   }
   busy = false; sync();
